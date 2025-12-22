@@ -1,4 +1,6 @@
-public class Passenger {
+import java.util.Objects;
+
+public class Passenger implements Payable {
     private String name;
     private int cardId;
     private double balance;
@@ -41,14 +43,13 @@ public class Passenger {
         }
     }
 
-    public boolean payFare(double fare) {
-        if (fare <= balance) {
-            balance -= fare;
+    @Override
+    public boolean payFare(double baseFare) {
+        if (baseFare <= balance) {
+            balance -= baseFare;
             return true;
-        } else {
-            System.out.println(name + " does not have enough balance!");
-            return false;
         }
+        return false;
     }
 
     @Override
@@ -63,6 +64,10 @@ public class Passenger {
         return this.cardId == passenger.cardId;
     }
 
+    public String getType() {
+        return "Commuter";
+    }
+
     @Override
     public String toString() {
         return "Passenger{" +
@@ -70,5 +75,9 @@ public class Passenger {
                 ", cardId='" + cardId + '\'' +
                 ", balance=" + balance +
                 '}';
+    }
+    @Override
+    public int hashCode() {
+        return Objects.hash(cardId);
     }
 }

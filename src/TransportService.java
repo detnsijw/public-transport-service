@@ -1,14 +1,15 @@
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
 
 public class TransportService {
     private String city;
-    private ArrayList<Bus> buses;
-    private ArrayList<Passenger> passengers;
+    private ArrayList<Vehicle> vehicles = new ArrayList<>();
+    private ArrayList<Passenger> passengers = new ArrayList<>();
 
     public TransportService(String city) {
         this.city = city;
-        this.buses = new ArrayList<>();
-        this.passengers = new ArrayList<>();
     }
 
     public String getCity() {
@@ -19,22 +20,26 @@ public class TransportService {
         this.city = city;
     }
 
-    public ArrayList<Bus> getBuses() {
-        return buses;
+    public List<Vehicle> getVehilces() {
+        return vehicles;
     }
 
-    public void addBus(Bus bus) {
-        buses.add(bus);
+    public List<Passenger> getPassengers() {
+        return passengers;
+    }
+
+    public void addVehicle(Vehicle vehicle) {
+        vehicles.add(vehicle);
     }
 
     public void addPassenger(Passenger passenger) {
         passengers.add(passenger);
     }
 
-    public Bus findBusById(int busId) {
-        for (Bus b : buses) {
-            if (b.getBusId() == busId) {
-                return b;
+    public Vehicle findVehicleById(int id) {
+        for (Vehicle v : vehicles) {
+            if (v.getId() == id) {
+                return v;
             }
         }
         return null;
@@ -49,34 +54,55 @@ public class TransportService {
         return null;
     }
 
-    public void boardPassengerToBus(int cardId, int busId, double fare) {
-        Passenger passenger = findPassengerByCardId(cardId);
-        Bus bus = findBusById(busId);
+    public List<Bus> filterBusesByRoute(String route) {
+        return vehicles.stream()
+                .filter(v -> v instanceof Bus)
+                .map(v -> (Bus) v)
+                .filter(b -> b.getRouteName().equalsIgnoreCase(route))
+                .collect(Collectors.toList());
+    }
 
-        if (passenger == null) {
-            System.out.println("Commuter with card " + cardId + " not found.");
-            return;
-        }
-        if (bus == null) {
-            System.out.println("Bus with id " + busId + " not found.");
-            return;
+    public List<Passenger> filterPassengersByMinBalance(double minBalance) {
+        return passengers.stream()
+                .filter(c -> c.getBalance() >= minBalance)
+                .collect(Collectors.toList());
+    }
+
+    public void sortVehiclesByRouteThenId() {
+        vehicles.sort(Comparator
+                .comparing(Vehicle::getRouteName, String.CASE_INSENSITIVE_ORDER)
+                .thenComparingInt(Vehicle::getId));
+    }
+
+    public void sortBusesByCapacityDesc() {
+        vehicles.sort((a, b) -> {
+            int ca = (a instanceof Bus) ? ((Bus) a).getCapacity() : Integer.MIN_VALUE;
+            int cb = (b instanceof Bus) ? ((Bus) b).getCapacity() : Integer.MIN_VALUE;
+            return Integer.compare(cb, ca); // desc
+        });
+    }
+
+    public boolean boardToBus(int cardId, int busId, double baseFare) {
+        Passenger p = findPassengerByCardId(cardId);
+        Vehicle v = findVehicleById(busId);
+
+        if (p == null || !(v instanceof Bus)) {
+            return false;
         }
 
-        if (passenger.payFare(fare)) {
-            boolean boarded = bus.boardPassenger();
-            if (boarded) {
-                System.out.println(passenger.getName() +
-                        " boarded bus " + bus.getBusId() +
-                        " and paid " + fare);
-            }
+        Bus bus = (Bus) v;
+        if (!p.payFare(baseFare)) {
+            return false;
         }
+
+        return bus.boardPassenger();
     }
 
     public void printStatus() {
-        System.out.println("Transport Service in " + city);
-        System.out.println("Buses:");
-        for (Bus b : buses) {
-            System.out.println("  " + b);
+        System.out.println("=== " + city + " Transport Service ===");
+        System.out.println("Vehicles:");
+        for (Vehicle v : vehicles) {
+            System.out.println("  " + v);
         }
         System.out.println("Passengers:");
         for (Passenger p : passengers) {

@@ -1,22 +1,11 @@
-public class Bus {
-    private int busId;
-    private String routeName;
+public class Bus extends Vehicle {
     private int capacity;
     private int currentPassengers;
 
-    public Bus(int busId, String routeName, int capacity) {
-        this.busId = busId;
-        this.routeName = routeName;
+    public Bus(int id, String routeName, int capacity) {
+        super(id, routeName);
         this.capacity = capacity;
         this.currentPassengers = 0;
-    }
-
-    public int getBusId() {
-        return busId;
-    }
-
-    public String getRouteName() {
-        return routeName;
     }
 
     public int getCapacity() {
@@ -27,30 +16,16 @@ public class Bus {
         return currentPassengers;
     }
 
-    public void setBusId(int busId) {
-        this.busId = busId;
-    }
-
-    public void setRouteName(String routeName) {
-        this.routeName = routeName;
-    }
-
     public void setCapacity(int capacity) {
         this.capacity = capacity;
-    }
-
-    public void setCurrentPassengers(int currentPassengers) {
-        this.currentPassengers = currentPassengers;
     }
 
     public boolean boardPassenger() {
         if (currentPassengers < capacity) {
             currentPassengers++;
             return true;
-        } else {
-            System.out.println("Bus " + busId + " is full");
-            return false;
         }
+        return false;
     }
 
     public boolean exitPassenger() {
@@ -64,24 +39,15 @@ public class Bus {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (!(obj instanceof Bus)) {
-            return false;
-        }
-        Bus bus = (Bus) obj;
-        return this.busId == bus.busId;
+    public String getType() {
+        return "Bus";
     }
 
     @Override
     public String toString() {
-        return "Bus{" +
-                "busId='" + busId + '\'' +
-                ", routeName='" + routeName + '\'' +
+        return "Bus{id=" + getId() +
+                ", routeName='" + getRouteName() + '\'' +
                 ", capacity=" + capacity +
-                ", currentPassengers=" + currentPassengers +
-                '}';
+                ", currentPassengers=" + currentPassengers;
     }
 }
