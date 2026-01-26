@@ -1,45 +1,49 @@
-import java.util.List;
-
 public class Main {
     public static void main(String[] args){
-        TransportService service = new TransportService("Astana");
+        BusService busService = new BusService();
 
-        Bus b1 = new Bus(1, "АО Газмашаппарат - ж/м Кирпичный", 40);
-        Bus b2 = new Bus(2, "ЖК Burabay - Парк Коктал", 35);
+        try {
+            Bus bus = new Bus(1, "Route 12", 40);
+            Passenger passenger1 = new Passenger("Azamat", 101, 200);
+            Passenger passenger2 = new Passenger("Aruzhan", 102, 50);
 
-        service.addVehicle(b1);
-        service.addVehicle(b2);
+            busService.addBus(bus);
+            busService.addPassenger(passenger1);
+            busService.addPassenger(passenger2);
 
-        Passenger p1 = new Passenger("Arman", 1, 250);
-        Passenger p2 = new StudentPassenger("Margulan", 2, 500, 0.6);
+            Bus dbBus = busService.getBusById(1);
+            Passenger p1 = busService.getPassengerById(101);
+            Passenger p2 = busService.getPassengerById(102);
 
-        service.addPassenger(p1);
-        service.addPassenger(p2);
+            System.out.println("Initial state:");
+            System.out.println(dbBus);
+            System.out.println(p1);
+            System.out.println(p2);
 
-        System.out.println("Initial:");
-        service.printStatus();
+            System.out.println("\nBoarding passengers:");
 
-        System.out.println("\nBoarding:");
-        System.out.println("Arman -> bus1: " + service.boardToBus(1, 1, 80));
-        System.out.println("Margulan(student) -> bus1: " + service.boardToBus(2, 1, 80));
+            System.out.println("Azamat boarded: " +
+                    busService.boardPassenger(dbBus, p1, 80));
 
-        service.boardToBus(1, 1, 110);
-        service.boardToBus(1, 2, 110);
+            System.out.println("Aruzhan boarded: " +
+                    busService.boardPassenger(dbBus, p2, 80));
 
-        System.out.println("\nAfter boarding:");
-        service.printStatus();
+            System.out.println("\nAfter boarding:");
+            System.out.println(dbBus);
+            System.out.println(p1);
+            System.out.println(p2);
 
-        System.out.println("\nSearch vehicle id=2:");
-        System.out.println(service.findVehicleById(2));
+            System.out.println("\nPassenger exit:");
+            System.out.println("Passenger exited: " +
+                    busService.exitPassenger(dbBus));
 
-        System.out.println("\nFilter buses by route 'АО Газмашаппарат - ж/м Кирпичный':");
-        List<Bus> route = service.filterBusesByRoute("АО Газмашаппарат - ж/м Кирпичный");
-        for (Bus b : route) {
-            System.out.println("  " + b);
+            System.out.println("\nFinal state:");
+            System.out.println(dbBus);
+            System.out.println(p1);
+            System.out.println(p2);
+
+        } catch (Exception e) {
+            e.printStackTrace();
         }
-
-        System.out.println("\nSort vehicles by route then id:");
-        service.sortVehiclesByRouteThenId();
-        service.printStatus();
     }
 }

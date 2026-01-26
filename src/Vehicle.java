@@ -4,7 +4,7 @@ public abstract class Vehicle {
     private int id;
     private String routeName;
 
-    protected Vehicle(int id, String routeName) {
+    public Vehicle(int id, String routeName) {
         this.id = id;
         this.routeName = routeName;
     }
@@ -12,27 +12,18 @@ public abstract class Vehicle {
     public int getId() {
         return id;
     }
+
     public String getRouteName() {
         return routeName;
     }
 
-    public void setId(int id) {
-        this.id = id;
-    }
-    public void setRouteName(String routeName) {
-        this.routeName = routeName;
-    }
-
     public abstract String getType();
 
-    @Override
-    public String toString() {
-        return getType() + "{id=" + id
-                + ", routeName='"
-                + routeName + "'}";
-    }
+    // 👇 общее поведение
+    public abstract boolean boardPassenger();
+    public abstract boolean exitPassenger();
+    public abstract int getCurrentPassengers();
 
-    // Считаем, что уникальность Vehicle = по id
     @Override
     public boolean equals(Object o) {
         if (this == o) {
